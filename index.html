@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chenyang (Alex) Palacios — Private Wealth Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #F7F5F0;
+    --surface:  #EDEAE3;
+    --card:     #FFFFFF;
+    --ink:      #0E0D09;
+    --muted:    #90897F;
+    --subtle:   #C9C4BB;
+    --accent:   #1B3A6B;   /* deep navy — private bank register */
+    --gold:     #B08D57;   /* warm gold — wealth, trust, discretion */
+    --border:   rgba(14,13,9,0.08);
+    --border-strong: rgba(14,13,9,0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  .deck { width: 100vw; height: 100vh; position: relative; }
+
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateX(20px);
+  }
+  .slide.active { opacity: 1; pointer-events: all; transform: translateX(0); }
+  .slide.prev   { transform: translateX(-20px); }
+
+  /* ── NAV ─────────────────────────────────────────── */
+  .nav {
+    position: fixed; bottom: 36px; right: 44px;
+    display: flex; gap: 10px; z-index: 200;
+  }
+  .nav button {
+    width: 38px; height: 38px;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    border-radius: 50%;
+    cursor: pointer; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    transition: all 0.2s;
+  }
+  .nav button:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .slide-count {
+    position: fixed; bottom: 42px; left: 44px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.14em; z-index: 200;
+  }
+
+  /* ── SHARED ─────────────────────────────────────── */
+  .lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--gold);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .lbl::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  /* ══════════════════════════════════════════════════
+     SLIDE 1 · COVER
+  ══════════════════════════════════════════════════ */
+  .s-cover {
+    display: grid;
+    grid-template-columns: 58fr 42fr;
+    height: 100vh;
+  }
+
+  .s-cover .left {
+    padding: 58px 68px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+
+  /* very subtle dot grid — understated luxury */
+  .s-cover .left::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, var(--border-strong) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  .s-cover .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    position: relative;
+  }
+
+  .s-cover h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(60px, 8vw, 108px);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    position: relative;
+  }
+  .s-cover h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+    display: block;
+    font-size: 0.7em;
+  }
+
+  .s-cover .tagline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .s-cover .tagline .t-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .s-cover .tagline .t-row:last-child { border-bottom: none; }
+  .s-cover .tagline .t-key {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+    width: 88px; flex-shrink: 0;
+  }
+  .s-cover .tagline .t-val {
+    font-size: 13px; color: var(--muted); line-height: 1.4;
+  }
+
+  /* right panel */
+  .s-cover .right {
+    background: var(--accent);
+    padding: 58px 52px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s-cover .right-top { display: flex; flex-direction: column; gap: 0; }
+
+  .stat-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-val {
+    font-family: 'Fraunces', serif;
+    font-weight: 600; font-size: 38px;
+    line-height: 1; color: #fff;
+  }
+  .stat-val sup {
+    font-size: 0.5em; vertical-align: super;
+    color: var(--gold); font-family: 'DM Mono', monospace;
+  }
+
+  .stat-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    text-align: right; max-width: 130px; line-height: 1.5;
+  }
+
+  .s-cover .right-bottom { display: flex; flex-direction: column; gap: 7px; }
+  .info-line {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.07em;
+    color: rgba(255,255,255,0.45);
+  }
+  .info-line.hi { color: rgba(255,255,255,0.8); }
+
+  /* ══════════════════════════════════════════════════
+     SLIDE 2 · VALUE PROPOSITION
+  ══════════════════════════════════════════════════ */
+  .s-value {
+    padding: 58px 80px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    height: 100vh;
+  }
+
+  .s-value h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(30px, 3.8vw, 50px);
+    line-height: 1.1; letter-spacing: -0.015em;
+    max-width: 760px;
+  }
+  .s-value h2 em { font-style: italic; color: var(--gold); }
+
+  .value-body {
+    font-size: 17px; line-height: 1.8;
+    color: rgba(14,13,9,0.62);
+    max-width: 800px;
+    padding-left: 22px;
+    border-left: 2px solid var(--gold);
+  }
+
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .pillar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    padding: 28px 24px;
+    display: flex; flex-direction: column; gap: 10px;
+    border-radius: 1px;
+  }
+
+  .pillar-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em;
+    color: var(--gold);
+  }
+  .pillar-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600; font-size: 17px;
+    color: var(--ink); line-height: 1.2;
+  }
+  .pillar-body {
+    font-size: 13px; line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* ══════════════════════════════════════════════════
+     SLIDE 3 · TRANSFERABLE EDGE
+  ══════════════════════════════════════════════════ */
+  .s-edge {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+  }
+
+  .s-edge .half {
+    padding: 58px 60px;
+    display: flex; flex-direction: column;
+    gap: 36px;
+    border-right: 1px solid var(--border);
+  }
+  .s-edge .half:last-child { border-right: none; background: var(--surface); }
+
+  .edge-list { display: flex; flex-direction: column; gap: 0; flex: 1; }
+
+  .edge-item {
+    display: flex; gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+    flex: 1;
+  }
+  .edge-item:last-child { border-bottom: none; }
+
+  .edge-icon {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: #fff;
+    letter-spacing: 0.04em;
+  }
+
+  .edge-text {}
+  .edge-title {
+    font-weight: 600; font-size: 14px;
+    color: var(--ink); margin-bottom: 4px;
+  }
+  .edge-desc {
+    font-size: 13px; line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* ══════════════════════════════════════════════════
+     SLIDE 4 · EXPERIENCE
+  ══════════════════════════════════════════════════ */
+  .s-exp {
+    padding: 58px 80px;
+    display: flex; flex-direction: column;
+    gap: 32px; height: 100vh;
+  }
+
+  .exp-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px; flex: 1;
+  }
+
+  .exp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 34px;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .exp-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; background: var(--accent);
+  }
+  .exp-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+
+  .exp-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+.exp-co {
+    font-family: 'Fraunces', serif;
+    font-weight: 600; font-size: 18px; color: var(--ink);
+  }
+  .exp-dates {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.08em; text-align: right;
+    line-height: 1.6; white-space: nowrap;
+  }
+.exp-role {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .exp-body {
+    flex: 1;
+  }
+  .exp-bullets {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .exp-bullets li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12.5px; line-height: 1.6;
+    color: rgba(14,13,9,0.62);
+  }
+  .exp-bullets li::before {
+    content: '—';
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .exp-wm-note {
+    background: rgba(27,58,107,0.05);
+    border: 1px solid rgba(27,58,107,0.12);
+    border-left: 2px solid var(--accent);
+    padding: 10px 14px;
+    font-size: 12px; line-height: 1.6;
+    color: var(--accent);
+    border-radius: 1px;
+  }
+
+  /* ══════════════════════════════════════════════════
+     SLIDE 5 · EDUCATION & CREDENTIALS
+  ══════════════════════════════════════════════════ */
+  .s-edu {
+    padding: 58px 80px;
+    display: flex; flex-direction: column;
+    gap: 36px; height: 100vh;
+  }
+
+  .edu-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .edu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 36px;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .edu-card .school-logo {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 4px;
+  }
+  .edu-card .school-logo svg {
+    flex-shrink: 0;
+  }
+  .edu-card::before { display: none; }
+  .edu-school {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .edu-degree {
+    font-family: 'Fraunces', serif;
+    font-weight: 600; font-size: 21px;
+    line-height: 1.2; color: var(--ink);
+  }
+  .edu-detail {
+    font-size: 13px; line-height: 1.65; color: var(--muted);
+  }
+
+  .creds-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .cred-card {
+    background: var(--accent);
+    padding: 22px 18px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cred-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600; font-size: 14px;
+    color: #fff; line-height: 1.2;
+  }
+  .cred-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ══════════════════════════════════════════════════
+     SLIDE 6 · CONTACT
+  ══════════════════════════════════════════════════ */
+  .s-contact {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    height: 100vh;
+  }
+
+  .s-contact .left {
+    padding: 58px 80px;
+    display: flex; flex-direction: column;
+    justify-content: center; gap: 44px;
+    border-right: 1px solid var(--border);
+  }
+
+  .s-contact h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(44px, 5.5vw, 72px);
+    line-height: 0.88; letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .s-contact h2 em {
+    font-style: italic; font-weight: 300;
+    color: var(--gold); display: block;
+  }
+
+  .contact-rows { display: flex; flex-direction: column; }
+  .cr {
+    display: flex; align-items: center; gap: 20px;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .cr:last-child { border-bottom: none; }
+  .cr-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    width: 80px; flex-shrink: 0;
+  }
+  .cr-val { font-size: 14px; color: var(--ink); font-weight: 400; }
+  .cr-val a { color: var(--accent); text-decoration: none; }
+
+  .s-contact .right {
+    background: var(--accent);
+    padding: 58px 52px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .closing-quote {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(18px, 2.2vw, 26px);
+    line-height: 1.5;
+    color: rgba(255,255,255,0.85);
+    max-width: 380px;
+  }
+  .closing-quote cite {
+    display: block; margin-top: 20px;
+    font-style: normal;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .interests-list { display: flex; flex-direction: column; gap: 0; }
+  .int-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 14px; color: rgba(255,255,255,0.5);
+    transition: color 0.2s;
+  }
+  .int-row:last-child { border-bottom: none; }
+  .int-row:hover { color: rgba(255,255,255,0.9); }
+  .int-n {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.12em;
+    color: var(--gold); width: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ══ SLIDE 1 · COVER ══════════════════════════════════════ -->
+  <div class="slide s-cover active" data-slide="1">
+    <div class="left">
+      <div class="eyebrow">Private Wealth Management · 2026</div>
+      <div>
+        <h1>Chenyang<em>Alex</em>Palacios</h1>
+      </div>
+      <div class="tagline">
+        <div class="t-row"><span class="t-key">Target</span><span class="t-val">Private Wealth Management · UHNW Advisory</span></div>
+        <div class="t-row"><span class="t-key">Edge</span><span class="t-val">$2B+ AUM experience · Institutional valuation · Native EN / CN</span></div>
+        <div class="t-row"><span class="t-key">Status</span><span class="t-val">Denver, CO · U.S. Citizen · Open to relocation</span></div>
+        <div class="t-row"><span class="t-key">Credentials</span><span class="t-val">CFA Level I Candidate · SIE Candidate · Johns Hopkins MS Finance</span></div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="right-top">
+        <div class="stat-row">
+          <div class="stat-val">$2<sup>B+</sup></div>
+          <div class="stat-lbl">AUM · Institutional Portfolio</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-val">$1.3<sup>B</sup></div>
+          <div class="stat-lbl">Complex Transaction · KKR</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-val">3<sup>+</sup></div>
+          <div class="stat-lbl">Years Institutional Experience</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-val">2</div>
+          <div class="stat-lbl">Native Languages · EN / CN</div>
+        </div>
+      </div>
+      <div class="right-bottom">
+        <div class="info-line hi">CFA Level I Candidate · SIE Candidate</div>
+        <div class="info-line">Alexpala629@gmail.com</div>
+        <div class="info-line">626-628-8305 · Denver, CO</div>
+        <div class="info-line">U.S. Citizen · Open to relocation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 2 · VALUE PROPOSITION ══════════════════════════ -->
+  <div class="slide s-value" data-slide="2">
+    <div class="lbl">01 · Why Private Wealth</div>
+    <h2>Institutional rigor meets <em>relationship-first</em> advisory — the bridge UHNW clients deserve.</h2>
+    <p class="value-body">
+      My career has been spent at the intersection of complex capital structures, multi-asset valuation, and senior stakeholder advisory — the same skills that drive exceptional wealth management. I am seeking to bring institutional-grade analysis, bilingual client relationship capabilities, and a deep understanding of asset allocation and generational wealth preservation to a top-tier Private Wealth Management team serving Ultra-High Net Worth families.
+    </p>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <div class="pillar-title">Institutional-Grade Analysis</div>
+        <div class="pillar-body">Fair value modeling, risk-adjusted return frameworks, and multi-asset portfolio management experience managing $2B+ across real estate strategies — directly applicable to complex UHNW portfolios.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <div class="pillar-title">Bilingual Client Access</div>
+        <div class="pillar-body">Native fluency in English and Mandarin Chinese is a rare, high-value capability in wealth management. Deep cultural fluency enables authentic trust with Chinese-American and international UHNW families.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <div class="pillar-title">Advisory Experience at Scale</div>
+        <div class="pillar-body">Regular direct advisory to MDs and C-suite at Green Courte Partners and 35+ institutional clients at Grant Thornton — comfortable operating at senior levels with precision and discretion.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3 · TRANSFERABLE EDGE ═══════════════════════════ -->
+  <div class="slide s-edge" data-slide="3">
+    <div class="half">
+      <div class="lbl">02 · Transferable Skills</div>
+      <div class="edge-list">
+        <div class="edge-item">
+          <div class="edge-icon">PM</div>
+          <div class="edge-text">
+            <div class="edge-title">Portfolio Management</div>
+            <div class="edge-desc">Managed fair value assessments across a $2B+ multi-strategy real estate portfolio. Built the asset allocation, risk management, and capital structure intuition central to WM advisory.</div>
+          </div>
+        </div>
+        <div class="edge-item">
+          <div class="edge-icon">VA</div>
+          <div class="edge-text">
+            <div class="edge-title">Valuation Depth</div>
+            <div class="edge-desc">DCF, Market Comps, and Precedent Transaction expertise across 35+ institutional clients. Ability to assess intrinsic value across asset classes transfers directly to UHNW portfolio construction.</div>
+          </div>
+        </div>
+        <div class="edge-item">
+          <div class="edge-icon">TX</div>
+          <div class="edge-text">
+            <div class="edge-title">Complex Transaction Execution</div>
+            <div class="edge-desc">Led due diligence and pricing strategy on a $1.3B sale to KKR. Experienced navigating high-stakes transactions with the precision UHNW families expect from their advisors.</div>
+          </div>
+        </div>
+        <div class="edge-item">
+          <div class="edge-icon">EN</div>
+          <div class="edge-text">
+            <div class="edge-title">Senior Stakeholder Advisory</div>
+            <div class="edge-desc">Regular advisor to Managing Directors and C-suite at Green Courte Partners. Translates complex financial analysis into clear, confident recommendations at the highest levels.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="half">
+      <div class="lbl">Also Brings</div>
+      <div class="edge-list">
+        <div class="edge-item">
+          <div class="edge-icon" style="background: var(--gold);">CN</div>
+          <div class="edge-text">
+            <div class="edge-title">Native Mandarin · Chinese Cultural Fluency</div>
+            <div class="edge-desc">A rare, commercially valuable asset in WM. Enables authentic trust with Chinese-American and international UHNW families across generational wealth and estate planning conversations.</div>
+          </div>
+        </div>
+        <div class="edge-item">
+          <div class="edge-icon" style="background: var(--gold);">CF</div>
+          <div class="edge-text">
+            <div class="edge-title">CFA Level I Candidate · SIE Candidate</div>
+            <div class="edge-desc">Actively pursuing both credentials — demonstrating commitment to the WM profession and building the investment and regulatory knowledge framework top-tier advisors require.</div>
+          </div>
+        </div>
+        <div class="edge-item">
+          <div class="edge-icon" style="background: var(--gold);">RE</div>
+          <div class="edge-text">
+            <div class="edge-title">Real Estate as an Asset Class</div>
+            <div class="edge-desc">Deep institutional knowledge of real estate valuation, NOI modeling, and hold/sale frameworks — a distinct advantage when advising UHNW clients on real estate within their wealth strategy.</div>
+          </div>
+        </div>
+        <div class="edge-item">
+          <div class="edge-icon" style="background: var(--gold);">JH</div>
+          <div class="edge-text">
+            <div class="edge-title">Johns Hopkins MS Finance · IU Economics</div>
+            <div class="edge-desc">Rigorous academic foundation in finance theory, quantitative modeling (Wharton Certificate), and applied economics — the intellectual grounding sophisticated UHNW advisory demands.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4 · EXPERIENCE ══════════════════════════════════ -->
+  <div class="slide s-exp" data-slide="4">
+    <div class="lbl">03 · Experience</div>
+    <div class="exp-cards">
+      <div class="exp-card">
+        <div class="exp-top">
+          <div>
+            <div class="exp-co">Green Courte Partners</div>
+            <div class="exp-role" style="margin-top:5px;">Portfolio Management Associate</div>
+          </div>
+          <div class="exp-dates">Apr 2024 – Feb 2026 · Denver, CO</div>
+        </div>
+        <ul class="exp-bullets exp-body">
+          <li>Advised MD &amp; C-suite on strategic management of a $2B+ real estate portfolio across GCREP IV, V, and VI — focusing on risk-adjusted returns and capital structure optimization.</li>
+          <li>Led quarterly and annual fair value assessments integrating forward cash flows, market assumptions, and debt values for investor reporting.</li>
+          <li>Executed due diligence, sensitivity analyses, and pricing strategy for a $1.3B portfolio sale to KKR; coordinated third-party reports and closing conditions.</li>
+          <li>Developed "Hold vs. Sale" frameworks guiding the Investment Committee on optimal monetization timing and structure.</li>
+          <li>Built the firmwide fair value model for Industrial Outdoor Storage (IOS) assets within a $500M fund, standardizing valuation metrics for a high-growth asset class.</li>
+        </ul>
+        <div class="exp-wm-note">
+          WM Relevance — Multi-asset portfolio oversight, senior-level advisory, complex capital allocation decisions, and disciplined risk/return analysis: the daily work of a Private Wealth advisor at scale.
+        </div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-top">
+          <div>
+            <div class="exp-co">Grant Thornton LLP</div>
+            <div class="exp-role" style="margin-top:5px;">Strategy &amp; Transactions Analyst</div>
+          </div>
+          <div class="exp-dates">Sep 2022 – Mar 2024 · Denver, CO</div>
+        </div>
+        <ul class="exp-bullets exp-body">
+          <li>Performed comprehensive valuations for 35+ institutional clients using Income (DCF), Market (Comps), and Precedent Transaction approaches for financial reporting (ASC 805, 350, 718, 820).</li>
+          <li>Built complex Excel models integrating diverse financial metrics and market data, synthesizing findings into 100+ page technical reports for C-suite and senior stakeholders.</li>
+          <li>Leveraged Bloomberg and Refinitiv to monitor interest rates, credit ratings, and market spreads — providing quantitative foundations for debt and equity valuations.</li>
+          <li>Developed client-facing presentations translating complex valuation methodologies into clear, actionable findings for senior decision-makers.</li>
+        </ul>
+        <div class="exp-wm-note">
+          WM Relevance — Cross-asset valuation expertise, client-facing technical communication, and Bloomberg proficiency translate directly into investment analysis and portfolio reporting for UHNW clients.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5 · EDUCATION & CREDENTIALS ════════════════════ -->
+  <div class="slide s-edu" data-slide="5">
+    <div class="lbl">04 · Education &amp; Credentials</div>
+    <div class="edu-row">
+      <div class="edu-card">
+        <div class="school-logo">
+          <!-- Johns Hopkins shield mark -->
+          <svg width="40" height="44" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 0L0 8V28C0 37.4 8.8 42.8 20 44C31.2 42.8 40 37.4 40 28V8L20 0Z" fill="#002D72"/>
+            <path d="M20 4L4 11V28C4 35.6 11 40.2 20 41.4C29 40.2 36 35.6 36 28V11L20 4Z" fill="#002D72" stroke="#68ACE5" stroke-width="0.8"/>
+            <!-- JHU text inside shield -->
+            <text x="20" y="24" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#FFFFFF" letter-spacing="0.5">JHU</text>
+            <text x="20" y="33" text-anchor="middle" font-family="Georgia,serif" font-size="5.5" fill="#68ACE5" letter-spacing="0.3">EST. 1876</text>
+          </svg>
+          <div>
+            <div class="edu-school">Johns Hopkins University — Carey Business School</div>
+          </div>
+        </div>
+        <div class="edu-degree">Master of Science<br>in Finance</div>
+        <div class="edu-detail">
+          Washington D.C. · Aug 2021 – Jul 2022<br><br>
+          School-selected Admissions Ambassador — managed global outreach to 100+ prospective students. Graduate-level coursework in corporate finance, investments, and financial modeling.
+        </div>
+      </div>
+      <div class="edu-card">
+        <div class="school-logo">
+          <!-- Indiana University trident mark -->
+          <svg width="36" height="44" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="44" rx="2" fill="#990000"/>
+            <!-- IU Trident / block IU wordmark simplified -->
+            <text x="18" y="20" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="16" fill="#FFFFFF" letter-spacing="-1">IU</text>
+            <rect x="6" y="24" width="24" height="2" fill="#FFFFFF" opacity="0.5"/>
+            <text x="18" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="5" fill="#FFFFFF" opacity="0.75" letter-spacing="0.8">INDIANA</text>
+            <text x="18" y="41" text-anchor="middle" font-family="Georgia,serif" font-size="4" fill="#FFFFFF" opacity="0.6" letter-spacing="0.5">BLOOMINGTON</text>
+          </svg>
+          <div>
+            <div class="edu-school">Indiana University — Kelley School of Business</div>
+          </div>
+        </div>
+        <div class="edu-degree">Bachelor of<br>Economics</div>
+        <div class="edu-detail">
+          Bloomington, Indiana · Aug 2017 – May 2021<br><br>
+          Dean's List. Foundation in microeconomics, macroeconomics, and quantitative analysis — underpinning all subsequent financial modeling and advisory work.
+        </div>
+      </div>
+    </div>
+    <div class="creds-row">
+      <div class="cred-card">
+        <div class="cred-title">CFA Level I</div>
+        <div class="cred-sub">CFA Institute · Active Candidate</div>
+      </div>
+      <div class="cred-card">
+        <div class="cred-title">SIE</div>
+        <div class="cred-sub">FINRA · Active Candidate</div>
+      </div>
+      <div class="cred-card">
+        <div class="cred-title">Quant Modeling</div>
+        <div class="cred-sub">Wharton / Coursera · Complete</div>
+      </div>
+      <div class="cred-card">
+        <div class="cred-title">Bloomberg BMC</div>
+        <div class="cred-sub">Bloomberg · Certified</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6 · CONTACT ════════════════════════════════════ -->
+  <div class="slide s-contact" data-slide="6">
+    <div class="left">
+      <h2>Let's<br><em>build something</em><br>together.</h2>
+      <div class="contact-rows">
+        <div class="cr">
+          <div class="cr-lbl">Email</div>
+          <div class="cr-val"><a href="mailto:Alexpala629@gmail.com">Alexpala629@gmail.com</a></div>
+        </div>
+        <div class="cr">
+          <div class="cr-lbl">Phone</div>
+          <div class="cr-val">626-628-8305</div>
+        </div>
+        <div class="cr">
+          <div class="cr-lbl">Location</div>
+          <div class="cr-val">Denver, Colorado · Open to relocation</div>
+        </div>
+        <div class="cr">
+          <div class="cr-lbl">Citizenship</div>
+          <div class="cr-val">U.S. Citizen</div>
+        </div>
+        <div class="cr">
+          <div class="cr-lbl">Languages</div>
+          <div class="cr-val">English (Native) · Mandarin Chinese (Native)</div>
+        </div>
+        <div class="cr">
+          <div class="cr-lbl">Target</div>
+          <div class="cr-val">Private Wealth Management · UHNW Advisory</div>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="closing-quote">
+        "My goal is to leverage institutional rigor and bilingual fluency to serve UHNW families with the same precision I've applied to a $2B+ portfolio — now in service of the people behind the capital."
+        <cite>Chenyang (Alex) Palacios · 2026</cite>
+      </div>
+      <div>
+        <div class="lbl" style="color: rgba(255,255,255,0.3); margin-bottom: 16px;">Outside the office</div>
+        <div class="interests-list">
+          <div class="int-row"><span class="int-n">01</span>Traveling</div>
+          <div class="int-row"><span class="int-n">02</span>Snowboarding</div>
+          <div class="int-row"><span class="int-n">03</span>Basketball</div>
+          <div class="int-row"><span class="int-n">04</span>Hiking</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<div class="slide-count" id="counter">01 / 06</div>
+<div class="nav">
+  <button onclick="navigate(-1)" title="Previous">←</button>
+  <button onclick="navigate(1)"  title="Next">→</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides  = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+  const total   = slides.length;
+
+  function show(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    slides[current].classList.add('prev');
+    slides[current].classList.remove('active');
+    const prev = current;
+    current = n;
+    slides[current].classList.add('active');
+    setTimeout(() => slides[prev].classList.remove('prev'), 520);
+    counter.textContent =
+      String(current + 1).padStart(2, '0') + ' / ' +
+      String(total).padStart(2, '0');
+  }
+
+  function navigate(dir) { show(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') navigate(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                     navigate(-1);
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End')  show(total - 1);
+  });
+
+  /* touch swipe */
+  let tx = null;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend',   e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 44) navigate(dx < 0 ? 1 : -1);
+    tx = null;
+  });
+</script>
+</body>
+</html>
